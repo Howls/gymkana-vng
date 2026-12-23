@@ -21,6 +21,8 @@
       --stamp-text: #92400e;
       --done-bg: #ecfdf5;
       --done-border: #10b981;
+      --next-bg: #f0f9ff;
+      --next-border: #0284c7;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -106,27 +108,45 @@
       transition: width 0.25s ease;
     }
     .sort-bar {
-      display: flex;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
       padding: 12px 14px 4px;
       max-width: 640px;
       margin: 0 auto;
     }
     .sort-btn {
-      flex: 1;
-      padding: 9px;
+      padding: 9px 4px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: white;
       color: var(--muted);
       font-weight: 600;
-      font-size: 0.84rem;
+      font-size: 0.78rem;
       cursor: pointer;
+      text-align: center;
     }
     .sort-btn.active {
       background: #0f172a;
       color: white;
       border-color: #0f172a;
+    }
+    .location-banner {
+      max-width: 640px;
+      margin: 8px auto 0;
+      padding: 0 14px;
+    }
+    .location-banner-inner {
+      background: #e0f2fe;
+      border: 1px solid #7dd3fc;
+      color: #0369a1;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
     main {
       padding: 10px 14px;
@@ -151,6 +171,11 @@
     .card.visited {
       background: var(--done-bg);
       border-color: var(--done-border);
+      opacity: 0.88;
+    }
+    .card.next-nearest {
+      border-color: var(--next-border);
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
     }
     .card-top {
       display: flex;
@@ -175,6 +200,8 @@
     }
     .badge.official { background: #e2e8f0; color: #334155; }
     .badge.stamp-badge { background: #f59e0b; color: #ffffff; }
+    .badge.dist-badge { background: #0284c7; color: #ffffff; }
+    .badge.next-badge { background: #059669; color: #ffffff; }
     .store-name {
       font-size: 0.98rem;
       font-weight: 700;
@@ -352,8 +379,13 @@
 </header>
 
 <div class="sort-bar">
-  <button class="sort-btn active" id="sortShort" onclick="setSort('short')">Ruta más corta</button>
-  <button class="sort-btn" id="sortOfficial" onclick="setSort('official')">Orden oficial (1-30)</button>
+  <button class="sort-btn active" id="sortNearest" onclick="setSort('nearest')">Más cerca de mí</button>
+  <button class="sort-btn" id="sortShort" onclick="setSort('short')">Ruta fija</button>
+  <button class="sort-btn" id="sortOfficial" onclick="setSort('official')">Oficial (1-30)</button>
+</div>
+
+<div class="location-banner" id="locationBanner" style="display:none;">
+  <div class="location-banner-inner" id="locationBannerText"></div>
 </div>
 
 <main id="list"></main>
@@ -395,106 +427,106 @@
 <script>
 const CIRCUITS = {
   melcior: [
-    { order: 1, id: 1, name: "REDBAR", address: "Avinguda d'Eduard Toldrà, 22, Vilanova i la Geltrú", stamp: false },
-    { order: 2, id: 2, name: "LEMON PRINTERS VILANOVA", address: "Carrer Providència, 66, Vilanova i la Geltrú", stamp: true },
-    { order: 3, id: 5, name: "ESPORTS PRIETO", address: "Carrer Providència, 11, Vilanova i la Geltrú", stamp: false },
-    { order: 4, id: 3, name: "RAQUIS VILANOVA FISIOTERÀPIA", address: "Rambla del Castell, 86, Vilanova i la Geltrú", stamp: false },
-    { order: 5, id: 4, name: "THALASSA TERÀPIES", address: "Avinguda Garraf, 42, Vilanova i la Geltrú", stamp: false },
-    { order: 6, id: 6, name: "CAMPUS ACADÈMIA", address: "Avinguda Garraf, 1, Vilanova i la Geltrú", stamp: false },
-    { order: 7, id: 7, name: "MUY MONO IDEAS", address: "Carrer Tetuan, 12, Vilanova i la Geltrú", stamp: false },
-    { order: 8, id: 8, name: "KUMON VILANOVA", address: "Carrer dels Escolapis, 29, Vilanova i la Geltrú", stamp: true },
-    { order: 9, id: 9, name: "CASALS SABATERS", address: "Avinguda Almirall Colom, 3, Vilanova i la Geltrú", stamp: false },
-    { order: 10, id: 10, name: "NELA FLORES Y REGALOS", address: "Carrer de Sant Sebastià, 7, Vilanova i la Geltrú", stamp: false },
-    { order: 11, id: 11, name: "LA PLURAL", address: "Carrer de Sant Sebastià, 12, Vilanova i la Geltrú", stamp: false },
-    { order: 12, id: 12, name: "MYSTIC", address: "Carrer Col·legi, 29, Local 7, Bulevard Roxy, Vilanova i la Geltrú", stamp: false },
-    { order: 13, id: 13, name: "CAL SERRA", address: "Carrer Col·legi, 29-31, Vilanova i la Geltrú", stamp: false },
-    { order: 14, id: 14, name: "TEIXITS LA ROSA", address: "Plaça de la Vila, 12, Vilanova i la Geltrú", stamp: false },
-    { order: 15, id: 15, name: "RETTO MODA STILS", address: "Carrer Caputxins, 37, Vilanova i la Geltrú", stamp: true },
-    { order: 16, id: 16, name: "A TRES TINTES", address: "Carrer Caputxins, 5, Vilanova i la Geltrú", stamp: false },
-    { order: 17, id: 17, name: "KIMBARA", address: "Carrer Caputxins, 3, Vilanova i la Geltrú", stamp: false },
-    { order: 18, id: 18, name: "LES CAMISES NY", address: "Carrer de Sant Gregori, 10, Vilanova i la Geltrú", stamp: false },
-    { order: 19, id: 19, name: "ABARIN JOIERS", address: "Carrer de Sant Gregori, 20, Vilanova i la Geltrú", stamp: false },
-    { order: 20, id: 20, name: "MODA RE", address: "Rambla Salvador Samà, 23, Vilanova i la Geltrú", stamp: false },
-    { order: 21, id: 23, name: "ÉS L'OU FUT & CAN MIRONET", address: "Plaça Soler i Carbonell - Mercat, parada 64, Vilanova i la Geltrú", stamp: false },
-    { order: 22, id: 24, name: "MS MODE", address: "Plaça Soler i Carbonell, 5, Vilanova i la Geltrú", stamp: false },
-    { order: 23, id: 25, name: "FINQUES ALMAU", address: "Carrer de l'Habana, 37, Vilanova i la Geltrú", stamp: false },
-    { order: 24, id: 22, name: "PASTISSERIA BLANCH", address: "Avinguda Francesc Macià, 43, Vilanova i la Geltrú", stamp: true },
-    { order: 25, id: 21, name: "AUDIKA CENTROS AUDITIVOS", address: "Avinguda Francesc Macià, 78-80, Vilanova i la Geltrú", stamp: false },
-    { order: 26, id: 26, name: "U. DENTAL DRA. CRISTINA PALLARÉS", address: "Carrer de Josep Coroleu, 125, Vilanova i la Geltrú", stamp: false },
-    { order: 27, id: 27, name: "LUXSON", address: "Avinguda Jaume Balmes, 32-34, Vilanova i la Geltrú", stamp: false },
-    { order: 28, id: 28, name: "MASDENTAL", address: "Avinguda Jaume Balmes, 17, Vilanova i la Geltrú", stamp: false },
-    { order: 29, id: 29, name: "FARMÀCIA NÚRIA RUBIO", address: "Avinguda Jaume Balmes, 24, Vilanova i la Geltrú", stamp: true },
-    { order: 30, id: 30, name: "HERBOLARI BIO GAIA", address: "Avinguda Jaume Balmes, 12-14, Vilanova i la Geltrú", stamp: false }
+    { order: 1, id: 1, name: "REDBAR", address: "Avinguda d'Eduard Toldrà, 22, Vilanova i la Geltrú", stamp: false, lat: 41.2278, lng: 1.7204 },
+    { order: 2, id: 2, name: "LEMON PRINTERS VILANOVA", address: "Carrer Providència, 66, Vilanova i la Geltrú", stamp: true, lat: 41.2266, lng: 1.7219 },
+    { order: 3, id: 5, name: "ESPORTS PRIETO", address: "Carrer Providència, 11, Vilanova i la Geltrú", stamp: false, lat: 41.2256, lng: 1.7229 },
+    { order: 4, id: 3, name: "RAQUIS VILANOVA FISIOTERÀPIA", address: "Rambla del Castell, 86, Vilanova i la Geltrú", stamp: false, lat: 41.2274, lng: 1.7241 },
+    { order: 5, id: 4, name: "THALASSA TERÀPIES", address: "Avinguda Garraf, 42, Vilanova i la Geltrú", stamp: false, lat: 41.2269, lng: 1.7253 },
+    { order: 6, id: 6, name: "CAMPUS ACADÈMIA", address: "Avinguda Garraf, 1, Vilanova i la Geltrú", stamp: false, lat: 41.2257, lng: 1.7263 },
+    { order: 7, id: 7, name: "MUY MONO IDEAS", address: "Carrer Tetuan, 12, Vilanova i la Geltrú", stamp: false, lat: 41.2251, lng: 1.7254 },
+    { order: 8, id: 8, name: "KUMON VILANOVA", address: "Carrer dels Escolapis, 29, Vilanova i la Geltrú", stamp: true, lat: 41.2248, lng: 1.7245 },
+    { order: 9, id: 9, name: "CASALS SABATERS", address: "Avinguda Almirall Colom, 3, Vilanova i la Geltrú", stamp: false, lat: 41.2241, lng: 1.7239 },
+    { order: 10, id: 10, name: "NELA FLORES Y REGALOS", address: "Carrer de Sant Sebastià, 7, Vilanova i la Geltrú", stamp: false, lat: 41.2236, lng: 1.7248 },
+    { order: 11, id: 11, name: "LA PLURAL", address: "Carrer de Sant Sebastià, 12, Vilanova i la Geltrú", stamp: false, lat: 41.2235, lng: 1.7250 },
+    { order: 12, id: 12, name: "MYSTIC", address: "Carrer Col·legi, 29, Local 7, Bulevard Roxy, Vilanova i la Geltrú", stamp: false, lat: 41.2239, lng: 1.7258 },
+    { order: 13, id: 13, name: "CAL SERRA", address: "Carrer Col·legi, 29-31, Vilanova i la Geltrú", stamp: false, lat: 41.2240, lng: 1.7259 },
+    { order: 14, id: 14, name: "TEIXITS LA ROSA", address: "Plaça de la Vila, 12, Vilanova i la Geltrú", stamp: false, lat: 41.2244, lng: 1.7263 },
+    { order: 15, id: 15, name: "RETTO MODA STILS", address: "Carrer Caputxins, 37, Vilanova i la Geltrú", stamp: true, lat: 41.2238, lng: 1.7268 },
+    { order: 16, id: 16, name: "A TRES TINTES", address: "Carrer Caputxins, 5, Vilanova i la Geltrú", stamp: false, lat: 41.2245, lng: 1.7276 },
+    { order: 17, id: 17, name: "KIMBARA", address: "Carrer Caputxins, 3, Vilanova i la Geltrú", stamp: false, lat: 41.2246, lng: 1.7277 },
+    { order: 18, id: 18, name: "LES CAMISES NY", address: "Carrer de Sant Gregori, 10, Vilanova i la Geltrú", stamp: false, lat: 41.2252, lng: 1.7278 },
+    { order: 19, id: 19, name: "ABARIN JOIERS", address: "Carrer de Sant Gregori, 20, Vilanova i la Geltrú", stamp: false, lat: 41.2255, lng: 1.7274 },
+    { order: 20, id: 20, name: "MODA RE", address: "Rambla Salvador Samà, 23, Vilanova i la Geltrú", stamp: false, lat: 41.2261, lng: 1.7271 },
+    { order: 21, id: 23, name: "ÉS L'OU FUT & CAN MIRONET", address: "Plaça Soler i Carbonell - Mercat, parada 64, Vilanova i la Geltrú", stamp: false, lat: 41.2270, lng: 1.7285 },
+    { order: 22, id: 24, name: "MS MODE", address: "Plaça Soler i Carbonell, 5, Vilanova i la Geltrú", stamp: false, lat: 41.2272, lng: 1.7288 },
+    { order: 23, id: 25, name: "FINQUES ALMAU", address: "Carrer de l'Habana, 37, Vilanova i la Geltrú", stamp: false, lat: 41.2266, lng: 1.7294 },
+    { order: 24, id: 22, name: "PASTISSERIA BLANCH", address: "Avinguda Francesc Macià, 43, Vilanova i la Geltrú", stamp: true, lat: 41.2264, lng: 1.7261 },
+    { order: 25, id: 21, name: "AUDIKA CENTROS AUDITIVOS", address: "Avinguda Francesc Macià, 78-80, Vilanova i la Geltrú", stamp: false, lat: 41.2268, lng: 1.7243 },
+    { order: 26, id: 26, name: "U. DENTAL DRA. CRISTINA PALLARÉS", address: "Carrer de Josep Coroleu, 125, Vilanova i la Geltrú", stamp: false, lat: 41.2279, lng: 1.7235 },
+    { order: 27, id: 27, name: "LUXSON", address: "Avinguda Jaume Balmes, 32-34, Vilanova i la Geltrú", stamp: false, lat: 41.2286, lng: 1.7224 },
+    { order: 28, id: 28, name: "MASDENTAL", address: "Avinguda Jaume Balmes, 17, Vilanova i la Geltrú", stamp: false, lat: 41.2291, lng: 1.7218 },
+    { order: 29, id: 29, name: "FARMÀCIA NÚRIA RUBIO", address: "Avinguda Jaume Balmes, 24, Vilanova i la Geltrú", stamp: true, lat: 41.2289, lng: 1.7221 },
+    { order: 30, id: 30, name: "HERBOLARI BIO GAIA", address: "Avinguda Jaume Balmes, 12-14, Vilanova i la Geltrú", stamp: false, lat: 41.2293, lng: 1.7214 }
   ],
   gaspar: [
-    { order: 1, id: 30, name: "QUIROPRÀCTICA VILANOVA", address: "Carrer Doctor Fleming, 34, Vilanova i la Geltrú", stamp: false },
-    { order: 2, id: 29, name: "GRUP INST. - PUNT SERVEI ENDESA", address: "Carrer Pelegrí Ballester, 15, Vilanova i la Geltrú", stamp: true },
-    { order: 3, id: 28, name: "BRUJICERÁMICAS Y MÁS", address: "Carrer Pelegrí Ballester, 30, Vilanova i la Geltrú", stamp: false },
-    { order: 4, id: 26, name: "ESPAI FAMILIAR PSIQUE", address: "Carrer Pelegrí Ballester, 16, Vilanova i la Geltrú", stamp: false },
-    { order: 5, id: 27, name: "VAZQUEZ", address: "Avinguda Francesc Macià, 63, Vilanova i la Geltrú", stamp: false },
-    { order: 6, id: 25, name: "ESTANC 14", address: "Avinguda Francesc Macià, 59, Vilanova i la Geltrú", stamp: false },
-    { order: 7, id: 24, name: "COLUCCI", address: "Rambla Salvador Samà, 25, Vilanova i la Geltrú", stamp: false },
-    { order: 8, id: 23, name: "VINS AVIÑÓ", address: "Avinguda Francesc Macià, 24, Vilanova i la Geltrú", stamp: true },
-    { order: 9, id: 22, name: "GASCO JOGUINES", address: "Avinguda Francesc Macià, 16, Vilanova i la Geltrú", stamp: false },
-    { order: 10, id: 21, name: "LA FULANA", address: "Carrer Josep Llançà, 15, Vilanova i la Geltrú", stamp: false },
-    { order: 11, id: 20, name: "VILALOOK ESTILISTES", address: "Carrer Josep Llançà, 33, Vilanova i la Geltrú", stamp: false },
-    { order: 12, id: 18, name: "FARMÀCIA PRINCIPAL 124", address: "Rambla Principal, 124, Vilanova i la Geltrú", stamp: false },
-    { order: 13, id: 19, name: "SINGULARU", address: "Rambla Principal, 118, Vilanova i la Geltrú", stamp: false },
-    { order: 14, id: 17, name: "XURRERIA TRIFON", address: "Rambla Principal, 79, Vilanova i la Geltrú", stamp: false },
-    { order: 15, id: 16, name: "ANEM A TREBALLAR", address: "Carrer del Correu, 75, Vilanova i la Geltrú", stamp: true },
-    { order: 16, id: 15, name: "SOLEAS", address: "Carrer del Codonyat, 12, Vilanova i la Geltrú", stamp: false },
-    { order: 17, id: 14, name: "PELS PÈLS", address: "Carrer del Codonyat, 6, Vilanova i la Geltrú", stamp: false },
-    { order: 18, id: 13, name: "FARMÀCIA PEDRAZA", address: "Plaça Soler i Gustems, 21, Vilanova i la Geltrú", stamp: false },
-    { order: 19, id: 12, name: "MULTIÓPTICAS", address: "Carrer Sant Sebastià, 3, Vilanova i la Geltrú", stamp: false },
-    { order: 20, id: 11, name: "POW! COMICS", address: "Carrer Caputxins, 42, Vilanova i la Geltrú", stamp: true },
-    { order: 21, id: 10, name: "CAL SERRA", address: "Carrer Caputxins, 28, Vilanova i la Geltrú", stamp: false },
-    { order: 22, id: 9, name: "EL LLENÇOL", address: "Carrer Caputxins, 17, Vilanova i la Geltrú", stamp: false },
-    { order: 23, id: 8, name: "MIS ENRIQUETAS", address: "Carrer Caputxins, 7, Vilanova i la Geltrú", stamp: false },
-    { order: 24, id: 7, name: "CLUB CAFÈ VNG", address: "Carrer Caputxins, 1, Vilanova i la Geltrú", stamp: false },
-    { order: 25, id: 6, name: "TANTAE QUIROPRÀCTIC", address: "Plaça de les Cols, 5-6, Vilanova i la Geltrú", stamp: false },
-    { order: 26, id: 5, name: "EN TATTOO FAMILY", address: "Carrer de Sant Gregori, 10, Vilanova i la Geltrú", stamp: false },
-    { order: 27, id: 4, name: "LLUNA PLENA FLORS", address: "Carrer de l'Aigua, 38, Vilanova i la Geltrú", stamp: false },
-    { order: 28, id: 3, name: "PLANAS I SOLANA, AXA", address: "Plaça Fàbrica Nova, 23, Vilanova i la Geltrú", stamp: false },
-    { order: 29, id: 2, name: "FLECA EL DESTÍ", address: "Carrer Bailén, 29, Vilanova i la Geltrú", stamp: true },
-    { order: 30, id: 1, name: "IRIS ART", address: "Carrer de Menendez Pelayo, 9, Vilanova i la Geltrú", stamp: false }
+    { order: 1, id: 30, name: "QUIROPRÀCTICA VILANOVA", address: "Carrer Doctor Fleming, 34, Vilanova i la Geltrú", stamp: false, lat: 41.2281, lng: 1.7236 },
+    { order: 2, id: 29, name: "GRUP INST. - PUNT SERVEI ENDESA", address: "Carrer Pelegrí Ballester, 15, Vilanova i la Geltrú", stamp: true, lat: 41.2274, lng: 1.7243 },
+    { order: 3, id: 28, name: "BRUJICERÁMICAS Y MÁS", address: "Carrer Pelegrí Ballester, 30, Vilanova i la Geltrú", stamp: false, lat: 41.2271, lng: 1.7249 },
+    { order: 4, id: 26, name: "ESPAI FAMILIAR PSIQUE", address: "Carrer Pelegrí Ballester, 16, Vilanova i la Geltrú", stamp: false, lat: 41.2273, lng: 1.7244 },
+    { order: 5, id: 27, name: "VAZQUEZ", address: "Avinguda Francesc Macià, 63, Vilanova i la Geltrú", stamp: false, lat: 41.2266, lng: 1.7249 },
+    { order: 6, id: 25, name: "ESTANC 14", address: "Avinguda Francesc Macià, 59, Vilanova i la Geltrú", stamp: false, lat: 41.2265, lng: 1.7252 },
+    { order: 7, id: 24, name: "COLUCCI", address: "Rambla Salvador Samà, 25, Vilanova i la Geltrú", stamp: false, lat: 41.2260, lng: 1.7270 },
+    { order: 8, id: 23, name: "VINS AVIÑÓ", address: "Avinguda Francesc Macià, 24, Vilanova i la Geltrú", stamp: true, lat: 41.2261, lng: 1.7274 },
+    { order: 9, id: 22, name: "GASCO JOGUINES", address: "Avinguda Francesc Macià, 16, Vilanova i la Geltrú", stamp: false, lat: 41.2259, lng: 1.7279 },
+    { order: 10, id: 21, name: "LA FULANA", address: "Carrer Josep Llançà, 15, Vilanova i la Geltrú", stamp: false, lat: 41.2251, lng: 1.7286 },
+    { order: 11, id: 20, name: "VILALOOK ESTILISTES", address: "Carrer Josep Llançà, 33, Vilanova i la Geltrú", stamp: false, lat: 41.2248, lng: 1.7292 },
+    { order: 12, id: 18, name: "FARMÀCIA PRINCIPAL 124", address: "Rambla Principal, 124, Vilanova i la Geltrú", stamp: false, lat: 41.2245, lng: 1.7281 },
+    { order: 13, id: 19, name: "SINGULARU", address: "Rambla Principal, 118, Vilanova i la Geltrú", stamp: false, lat: 41.2243, lng: 1.7280 },
+    { order: 14, id: 17, name: "XURRERIA TRIFON", address: "Rambla Principal, 79, Vilanova i la Geltrú", stamp: false, lat: 41.2236, lng: 1.7274 },
+    { order: 15, id: 16, name: "ANEM A TREBALLAR", address: "Carrer del Correu, 75, Vilanova i la Geltrú", stamp: true, lat: 41.2230, lng: 1.7266 },
+    { order: 16, id: 15, name: "SOLEAS", address: "Carrer del Codonyat, 12, Vilanova i la Geltrú", stamp: false, lat: 41.2227, lng: 1.7260 },
+    { order: 17, id: 14, name: "PELS PÈLS", address: "Carrer del Codonyat, 6, Vilanova i la Geltrú", stamp: false, lat: 41.2226, lng: 1.7258 },
+    { order: 18, id: 13, name: "FARMÀCIA PEDRAZA", address: "Plaça Soler i Gustems, 21, Vilanova i la Geltrú", stamp: false, lat: 41.2228, lng: 1.7251 },
+    { order: 19, id: 12, name: "MULTIÓPTICAS", address: "Carrer Sant Sebastià, 3, Vilanova i la Geltrú", stamp: false, lat: 41.2237, lng: 1.7247 },
+    { order: 20, id: 11, name: "POW! COMICS", address: "Carrer Caputxins, 42, Vilanova i la Geltrú", stamp: true, lat: 41.2237, lng: 1.7267 },
+    { order: 21, id: 10, name: "CAL SERRA", address: "Carrer Caputxins, 28, Vilanova i la Geltrú", stamp: false, lat: 41.2240, lng: 1.7270 },
+    { order: 22, id: 9, name: "EL LLENÇOL", address: "Carrer Caputxins, 17, Vilanova i la Geltrú", stamp: false, lat: 41.2242, lng: 1.7273 },
+    { order: 23, id: 8, name: "MIS ENRIQUETAS", address: "Carrer Caputxins, 7, Vilanova i la Geltrú", stamp: false, lat: 41.2244, lng: 1.7275 },
+    { order: 24, id: 7, name: "CLUB CAFÈ VNG", address: "Carrer Caputxins, 1, Vilanova i la Geltrú", stamp: false, lat: 41.2246, lng: 1.7278 },
+    { order: 25, id: 6, name: "TANTAE QUIROPRÀCTIC", address: "Plaça de les Cols, 5-6, Vilanova i la Geltrú", stamp: false, lat: 41.2249, lng: 1.7280 },
+    { order: 26, id: 5, name: "EN TATTOO FAMILY", address: "Carrer de Sant Gregori, 10, Vilanova i la Geltrú", stamp: false, lat: 41.2252, lng: 1.7278 },
+    { order: 27, id: 4, name: "LLUNA PLENA FLORS", address: "Carrer de l'Aigua, 38, Vilanova i la Geltrú", stamp: false, lat: 41.2244, lng: 1.7294 },
+    { order: 28, id: 3, name: "PLANAS I SOLANA, AXA", address: "Plaça Fàbrica Nova, 23, Vilanova i la Geltrú", stamp: false, lat: 41.2258, lng: 1.7305 },
+    { order: 29, id: 2, name: "FLECA EL DESTÍ", address: "Carrer Bailén, 29, Vilanova i la Geltrú", stamp: true, lat: 41.2264, lng: 1.7312 },
+    { order: 30, id: 1, name: "IRIS ART", address: "Carrer de Menendez Pelayo, 9, Vilanova i la Geltrú", stamp: false, lat: 41.2269, lng: 1.7318 }
   ],
   baltasar: [
-    { order: 1, id: 1, name: "CLÍNICA FLORDENT", address: "Carrer de Pere Jacas, 19, Vilanova i la Geltrú", stamp: false },
-    { order: 2, id: 2, name: "ABACUS", address: "Plaça Mediterrània, 8, Vilanova i la Geltrú", stamp: true },
-    { order: 3, id: 3, name: "L'ESPÍGOL", address: "Rambla de la Pau, 103, Vilanova i la Geltrú", stamp: false },
-    { order: 4, id: 4, name: "JR SUPERMERCATS", address: "Passeig Marítim, 92, Vilanova i la Geltrú", stamp: false },
-    { order: 5, id: 5, name: "ÉS L'OU FUT & CAN MIRONET", address: "Carrer Llibertat, 137 - Mercat Mar, parada 15, Vilanova i la Geltrú", stamp: false },
-    { order: 6, id: 6, name: "AVIRAM ANNA", address: "Carrer Llibertat, 137 - Mercat Mar, parada 14, Vilanova i la Geltrú", stamp: false },
-    { order: 7, id: 7, name: "GENERIS MEDICAL", address: "Carrer Llibertat, 103, Vilanova i la Geltrú", stamp: true },
-    { order: 8, id: 8, name: "SEPES", address: "Carrer Forn del Vidre, 12, Vilanova i la Geltrú", stamp: false },
-    { order: 9, id: 9, name: "INSTITUTS ODONTOLÒGICS", address: "Carrer Llibertat, 89, Vilanova i la Geltrú", stamp: false },
-    { order: 10, id: 10, name: "GRADUAT ÒPTICS", address: "Carrer Llibertat, 1, Vilanova i la Geltrú", stamp: false },
-    { order: 11, id: 11, name: "ORIGINAL 1915", address: "Carrer Sant Sebastià, 22, Vilanova i la Geltrú", stamp: false },
-    { order: 12, id: 12, name: "JR SUPERMERCATS", address: "Plaça de la Vila, 1, Vilanova i la Geltrú", stamp: false },
-    { order: 13, id: 13, name: "IREAN", address: "Carrer Caputxins, 31, Vilanova i la Geltrú", stamp: false },
-    { order: 14, id: 14, name: "BALANCEATE", address: "Carrer de la Mercè, 4, Vilanova i la Geltrú", stamp: false },
-    { order: 15, id: 15, name: "MIRIM", address: "Carrer Caputxins, 11, Vilanova i la Geltrú", stamp: false },
-    { order: 16, id: 16, name: "HAPPY TIME", address: "Carrer Caputxins, 12, Vilanova i la Geltrú", stamp: true },
-    { order: 17, id: 17, name: "DIBELLA", address: "Carrer Caputxins, 7, Vilanova i la Geltrú", stamp: false },
-    { order: 18, id: 18, name: "GALIMANY&PRAT (SINGER)", address: "Carrer Caputxins, 1, Vilanova i la Geltrú", stamp: false },
-    { order: 19, id: 19, name: "VISTAOPTICA", address: "Plaça de les Cols, 3, Vilanova i la Geltrú", stamp: false },
-    { order: 20, id: 20, name: "TOT PER TU MINERALS", address: "Carrer Sant Antoni, 13, Vilanova i la Geltrú", stamp: true },
-    { order: 21, id: 21, name: "MÓN PETITÓ", address: "Plaça Llarga, 12, Vilanova i la Geltrú", stamp: false },
-    { order: 22, id: 22, name: "CAN BATADET", address: "Plaça Pau Casals, 5, Vilanova i la Geltrú", stamp: false },
-    { order: 23, id: 23, name: "CA LA TURUTA", address: "Plaça Catalunya, 14, Vilanova i la Geltrú", stamp: false },
-    { order: 24, id: 24, name: "MIWI'S", address: "Carrer del Jardí, 82, Vilanova i la Geltrú", stamp: false },
-    { order: 25, id: 25, name: "MAISON AL NOOR", address: "Carrer de Josep Coroleu, 70, Vilanova i la Geltrú", stamp: false },
-    { order: 26, id: 26, name: "FARMÀCIA M. J. GORDILLO ABALOS", address: "Carrer de Josep Coroleu, 79, Vilanova i la Geltrú", stamp: false },
-    { order: 27, id: 27, name: "VIU COMERÇ", address: "Rasa del Miquelet, 16, Vilanova i la Geltrú", stamp: false },
-    { order: 28, id: 28, name: "ATRACCIONS CANALS", address: "Plaça Soler i Carbonell, s/n, Vilanova i la Geltrú", stamp: false },
-    { order: 29, id: 29, name: "IN*", address: "Plaça Soler i Carbonell, 19, Vilanova i la Geltrú", stamp: false },
-    { order: 30, id: 30, name: "BRIGHTY & CO", address: "Rambla Principal, 63, Vilanova i la Geltrú", stamp: true }
+    { order: 1, id: 1, name: "CLÍNICA FLORDENT", address: "Carrer de Pere Jacas, 19, Vilanova i la Geltrú", stamp: false, lat: 41.2192, lng: 1.7298 },
+    { order: 2, id: 2, name: "ABACUS", address: "Plaça Mediterrània, 8, Vilanova i la Geltrú", stamp: true, lat: 41.2185, lng: 1.7304 },
+    { order: 3, id: 3, name: "L'ESPÍGOL", address: "Rambla de la Pau, 103, Vilanova i la Geltrú", stamp: false, lat: 41.2179, lng: 1.7289 },
+    { order: 4, id: 4, name: "JR SUPERMERCATS", address: "Passeig Marítim, 92, Vilanova i la Geltrú", stamp: false, lat: 41.2165, lng: 1.7295 },
+    { order: 5, id: 5, name: "ÉS L'OU FUT & CAN MIRONET", address: "Carrer Llibertat, 137 - Mercat Mar, parada 15, Vilanova i la Geltrú", stamp: false, lat: 41.2188, lng: 1.7265 },
+    { order: 6, id: 6, name: "AVIRAM ANNA", address: "Carrer Llibertat, 137 - Mercat Mar, parada 14, Vilanova i la Geltrú", stamp: false, lat: 41.2188, lng: 1.7266 },
+    { order: 7, id: 7, name: "GENERIS MEDICAL", address: "Carrer Llibertat, 103, Vilanova i la Geltrú", stamp: true, lat: 41.2196, lng: 1.7262 },
+    { order: 8, id: 8, name: "SEPES", address: "Carrer Forn del Vidre, 12, Vilanova i la Geltrú", stamp: false, lat: 41.2202, lng: 1.7258 },
+    { order: 9, id: 9, name: "INSTITUTS ODONTOLÒGICS", address: "Carrer Llibertat, 89, Vilanova i la Geltrú", stamp: false, lat: 41.2205, lng: 1.7256 },
+    { order: 10, id: 10, name: "GRADUAT ÒPTICS", address: "Carrer Llibertat, 1, Vilanova i la Geltrú", stamp: false, lat: 41.2229, lng: 1.7248 },
+    { order: 11, id: 11, name: "ORIGINAL 1915", address: "Carrer Sant Sebastià, 22, Vilanova i la Geltrú", stamp: false, lat: 41.2233, lng: 1.7251 },
+    { order: 12, id: 12, name: "JR SUPERMERCATS", address: "Plaça de la Vila, 1, Vilanova i la Geltrú", stamp: false, lat: 41.2242, lng: 1.7261 },
+    { order: 13, id: 13, name: "IREAN", address: "Carrer Caputxins, 31, Vilanova i la Geltrú", stamp: false, lat: 41.2239, lng: 1.7269 },
+    { order: 14, id: 14, name: "BALANCEATE", address: "Carrer de la Mercè, 4, Vilanova i la Geltrú", stamp: false, lat: 41.2241, lng: 1.7271 },
+    { order: 15, id: 15, name: "MIRIM", address: "Carrer Caputxins, 11, Vilanova i la Geltrú", stamp: false, lat: 41.2243, lng: 1.7274 },
+    { order: 16, id: 16, name: "HAPPY TIME", address: "Carrer Caputxins, 12, Vilanova i la Geltrú", stamp: true, lat: 41.2243, lng: 1.7275 },
+    { order: 17, id: 17, name: "DIBELLA", address: "Carrer Caputxins, 7, Vilanova i la Geltrú", stamp: false, lat: 41.2244, lng: 1.7275 },
+    { order: 18, id: 18, name: "GALIMANY&PRAT (SINGER)", address: "Carrer Caputxins, 1, Vilanova i la Geltrú", stamp: false, lat: 41.2246, lng: 1.7278 },
+    { order: 19, id: 19, name: "VISTAOPTICA", address: "Plaça de les Cols, 3, Vilanova i la Geltrú", stamp: false, lat: 41.2248, lng: 1.7279 },
+    { order: 20, id: 20, name: "TOT PER TU MINERALS", address: "Carrer Sant Antoni, 13, Vilanova i la Geltrú", stamp: true, lat: 41.2252, lng: 1.7268 },
+    { order: 21, id: 21, name: "MÓN PETITÓ", address: "Plaça Llarga, 12, Vilanova i la Geltrú", stamp: false, lat: 41.2257, lng: 1.7264 },
+    { order: 22, id: 22, name: "CAN BATADET", address: "Plaça Pau Casals, 5, Vilanova i la Geltrú", stamp: false, lat: 41.2261, lng: 1.7258 },
+    { order: 23, id: 23, name: "CA LA TURUTA", address: "Plaça Catalunya, 14, Vilanova i la Geltrú", stamp: false, lat: 41.2265, lng: 1.7251 },
+    { order: 24, id: 24, name: "MIWI'S", address: "Carrer del Jardí, 82, Vilanova i la Geltrú", stamp: false, lat: 41.2269, lng: 1.7244 },
+    { order: 25, id: 25, name: "MAISON AL NOOR", address: "Carrer de Josep Coroleu, 70, Vilanova i la Geltrú", stamp: false, lat: 41.2273, lng: 1.7248 },
+    { order: 26, id: 26, name: "FARMÀCIA M. J. GORDILLO ABALOS", address: "Carrer de Josep Coroleu, 79, Vilanova i la Geltrú", stamp: false, lat: 41.2274, lng: 1.7245 },
+    { order: 27, id: 27, name: "VIU COMERÇ", address: "Rasa del Miquelet, 16, Vilanova i la Geltrú", stamp: false, lat: 41.2272, lng: 1.7264 },
+    { order: 28, id: 28, name: "ATRACCIONS CANALS", address: "Plaça Soler i Carbonell, s/n, Vilanova i la Geltrú", stamp: false, lat: 41.2270, lng: 1.7285 },
+    { order: 29, id: 29, name: "IN*", address: "Plaça Soler i Carbonell, 19, Vilanova i la Geltrú", stamp: false, lat: 41.2273, lng: 1.7289 },
+    { order: 30, id: 30, name: "BRIGHTY & CO", address: "Rambla Principal, 63, Vilanova i la Geltrú", stamp: true, lat: 41.2233, lng: 1.7272 }
   ]
 };
 
 const STORAGE_PREFIX = "gymkana_vng_v2_";
 let currentCircuit = localStorage.getItem(STORAGE_PREFIX + "last_circuit") || "gaspar";
-let currentSort = "short";
+let currentSort = localStorage.getItem(STORAGE_PREFIX + "sort_mode") || "nearest";
 
 function loadState(circuit) {
   try {
@@ -506,6 +538,34 @@ function loadState(circuit) {
 
 function saveState(circuit, state) {
   localStorage.setItem(STORAGE_PREFIX + circuit, JSON.stringify(state));
+}
+
+function getLastVisitedId(circuit) {
+  return Number(localStorage.getItem(STORAGE_PREFIX + "last_visited_" + circuit)) || null;
+}
+
+function setLastVisitedId(circuit, id) {
+  if (id) {
+    localStorage.setItem(STORAGE_PREFIX + "last_visited_" + circuit, String(id));
+  } else {
+    localStorage.removeItem(STORAGE_PREFIX + "last_visited_" + circuit);
+  }
+}
+
+function haversineMeters(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const toRad = deg => deg * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
+
+function formatDistance(m) {
+  if (m >= 1000) return `~${(m / 1000).toFixed(2)} km`;
+  return `~${m} m`;
 }
 
 function switchCircuit(circuit) {
@@ -520,6 +580,8 @@ function switchCircuit(circuit) {
 
 function setSort(mode) {
   currentSort = mode;
+  localStorage.setItem(STORAGE_PREFIX + "sort_mode", mode);
+  document.getElementById("sortNearest").classList.toggle("active", mode === "nearest");
   document.getElementById("sortShort").classList.toggle("active", mode === "short");
   document.getElementById("sortOfficial").classList.toggle("active", mode === "official");
   render();
@@ -542,20 +604,67 @@ function updateProgress() {
 
 function render() {
   const state = loadState(currentCircuit);
-  const items = [...CIRCUITS[currentCircuit]];
-  if (currentSort === "short") {
+  const rawItems = CIRCUITS[currentCircuit];
+  let items = rawItems.map(item => ({ ...item, dist: null }));
+
+  const banner = document.getElementById("locationBanner");
+  const bannerText = document.getElementById("locationBannerText");
+
+  let refItem = null;
+  if (currentSort === "nearest") {
+    const lastId = getLastVisitedId(currentCircuit);
+    if (lastId && state[lastId] && state[lastId].visited) {
+      refItem = rawItems.find(i => i.id === lastId);
+    }
+    if (!refItem) {
+      // Fallback: alguna otra visitada
+      const anyVisited = rawItems.find(i => state[i.id] && state[i.id].visited);
+      if (anyVisited) refItem = anyVisited;
+    }
+
+    if (refItem) {
+      banner.style.display = "block";
+      bannerText.textContent = `📍 Calculando distancias desde tu última visita: #${refItem.id} ${refItem.name}`;
+      items.forEach(item => {
+        if (!((state[item.id] || {}).visited)) {
+          item.dist = haversineMeters(refItem.lat, refItem.lng, item.lat, item.lng);
+        }
+      });
+      items.sort((a, b) => {
+        const va = Boolean((state[a.id] || {}).visited);
+        const vb = Boolean((state[b.id] || {}).visited);
+        if (va !== vb) return va ? 1 : -1; // Visitadas abajo
+        if (!va && !vb) return (a.dist ?? 0) - (b.dist ?? 0); // No visitadas por distancia
+        return a.order - b.order;
+      });
+    } else {
+      banner.style.display = "block";
+      bannerText.textContent = "💡 Marca tu primera tienda como visitada para ordenar automáticamente las siguientes por cercanía.";
+      items.sort((a, b) => a.order - b.order);
+    }
+  } else if (currentSort === "short") {
+    banner.style.display = "none";
     items.sort((a, b) => a.order - b.order);
   } else {
+    banner.style.display = "none";
     items.sort((a, b) => a.id - b.id);
   }
 
   const list = document.getElementById("list");
   list.innerHTML = "";
 
+  let highlightedFirst = false;
+
   items.forEach(item => {
     const entry = state[item.id] || {};
+    const isNextNearest = (currentSort === "nearest" && refItem && !entry.visited && !highlightedFirst);
+    if (isNextNearest) highlightedFirst = true;
+
     const card = document.createElement("div");
-    card.className = "card" + (item.stamp ? " stamp" : "") + (entry.visited ? " visited" : "");
+    card.className = "card" +
+      (item.stamp ? " stamp" : "") +
+      (entry.visited ? " visited" : "") +
+      (isNextNearest ? " next-nearest" : "");
 
     const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(item.address)}&travelmode=walking`;
 
@@ -563,6 +672,8 @@ function render() {
       <div class="card-top">
         <div>
           <div class="badges">
+            ${isNextNearest ? `<span class="badge next-badge">➜ SIGUIENTE</span>` : ""}
+            ${item.dist !== null && !entry.visited ? `<span class="badge dist-badge">📍 ${formatDistance(item.dist)}</span>` : ""}
             ${currentSort === "short" ? `<span class="badge">Parada ${item.order}</span>` : ""}
             <span class="badge official">#${item.id} Oficial</span>
             ${item.stamp ? `<span class="badge stamp-badge">🎫 SELLO EN TALONARIO</span>` : ""}
@@ -606,7 +717,12 @@ function render() {
       const s = loadState(currentCircuit);
       s[item.id] = { ...(s[item.id] || {}), visited: e.target.checked };
       saveState(currentCircuit, s);
-      card.classList.toggle("visited", e.target.checked);
+      if (e.target.checked) {
+        setLastVisitedId(currentCircuit, item.id);
+      } else if (getLastVisitedId(currentCircuit) === item.id) {
+        setLastVisitedId(currentCircuit, null);
+      }
+      render();
     });
 
     const stampCb = card.querySelector(".stamp-cb");
@@ -676,6 +792,7 @@ function importBackup() {
 function resetCurrentCircuit() {
   if (confirm(`¿Seguro que quieres borrar todo el progreso del Circuit ${currentCircuit}?`)) {
     localStorage.removeItem(STORAGE_PREFIX + currentCircuit);
+    setLastVisitedId(currentCircuit, null);
     render();
     closeModal("backupModal");
   }
@@ -685,6 +802,9 @@ function closeModal(id) {
   document.getElementById(id).classList.remove("open");
 }
 
+document.getElementById("sortNearest").classList.toggle("active", currentSort === "nearest");
+document.getElementById("sortShort").classList.toggle("active", currentSort === "short");
+document.getElementById("sortOfficial").classList.toggle("active", currentSort === "official");
 switchCircuit(currentCircuit);
 </script>
 </body>
