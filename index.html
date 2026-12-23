@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Gymkana Reis Mags VNG</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0f766e;
+      --accent-dark: #115e59;
+      --stamp-bg: #fffbeb;
+      --stamp-border: #f59e0b;
+      --stamp-text: #92400e;
+      --done-bg: #ecfdf5;
+      --done-border: #10b981;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+    header {
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: white;
+      padding: 16px 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    header.melcior { background: linear-gradient(135deg, #991b1b, #dc2626); }
+    header.gaspar { background: linear-gradient(135deg, #0f766e, #0d9488); }
+    header.baltasar { background: linear-gradient(135deg, #4c1d95, #7c3aed); }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 1.15rem; margin: 0; font-weight: 700; }
+    .btn-backup {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: white;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tab {
+      background: rgba(255,255,255,0.18);
+      border: none;
+      color: white;
+      padding: 8px 4px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: white;
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    }
+    .progress-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-size: 0.78rem;
+    }
+    .prog-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .prog-bar {
+      height: 7px;
+      background: rgba(255,255,255,0.25);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      background: #fde047;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .sort-bar {
+      display: flex;
+      gap: 8px;
+      padding: 12px 14px 4px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .sort-btn {
+      flex: 1;
+      padding: 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .sort-btn.active {
+      background: #0f172a;
+      color: white;
+      border-color: #0f172a;
+    }
+    main {
+      padding: 10px 14px;
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      transition: all 0.2s;
+    }
+    .card.stamp {
+      background: var(--stamp-bg);
+      border-color: var(--stamp-border);
+    }
+    .card.visited {
+      background: var(--done-bg);
+      border-color: var(--done-border);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 4px;
+    }
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #0f172a;
+      color: white;
+    }
+    .badge.official { background: #e2e8f0; color: #334155; }
+    .badge.stamp-badge { background: #f59e0b; color: #ffffff; }
+    .store-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 0;
+    }
+    .store-addr {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+    .btn-maps {
+      flex-shrink: 0;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      text-decoration: none;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .word-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      margin: 8px 0;
+      background: white;
+      color: var(--text);
+    }
+    .word-input:focus {
+      outline: none;
+      border-color: #0f766e;
+    }
+    .checks {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-label input {
+      width: 18px;
+      height: 18px;
+      accent-color: #0f766e;
+    }
+    .check-label.stamp-check {
+      background: rgba(245, 158, 11, 0.14);
+      padding: 6px 8px;
+      border-radius: 8px;
+      color: var(--stamp-text);
+    }
+    .check-label.stamp-check input { accent-color: #d97706; }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: center;
+      z-index: 50;
+    }
+    .btn-phrase {
+      width: 100%;
+      max-width: 640px;
+      background: #0f172a;
+      color: white;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: white;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+    .modal h2 { margin: 0 0 10px; font-size: 1.1rem; }
+    .phrase-box {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn-primary { background: #0f766e; color: white; }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+    textarea {
+      width: 100%;
+      height: 110px;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-family: monospace;
+      font-size: 0.78rem;
+    }
+    .hint { font-size: 0.78rem; color: var(--muted); margin: 6px 0; }
+  </style>
+</head>
+<body>
+
+<header id="appHeader" class="gaspar">
+  <div class="header-top">
+    <h1>👑 Gymkana Reis Mags VNG</h1>
+    <button class="btn-backup" onclick="openBackupModal()">Copia / Ajustes</button>
+  </div>
+  <div class="tabs">
+    <button class="tab" data-circuit="melcior" onclick="switchCircuit('melcior')">Melcior</button>
+    <button class="tab active" data-circuit="gaspar" onclick="switchCircuit('gaspar')">Gaspar</button>
+    <button class="tab" data-circuit="baltasar" onclick="switchCircuit('baltasar')">Baltasar</button>
+  </div>
+  <div class="progress-row">
+    <div>
+      <div class="prog-label"><span>Palabras</span><span id="wordCount">0 / 30</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="wordBar"></div></div>
+    </div>
+    <div>
+      <div class="prog-label"><span>Sellos</span><span id="stampCount">0 / 5</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="stampBar"></div></div>
+    </div>
+  </div>
+</header>
+
+<div class="sort-bar">
+  <button class="sort-btn active" id="sortShort" onclick="setSort('short')">Ruta más corta</button>
+  <button class="sort-btn" id="sortOfficial" onclick="setSort('official')">Orden oficial (1-30)</button>
+</div>
+
+<main id="list"></main>
+
+<div class="bottom-bar">
+  <button class="btn-phrase" onclick="openPhraseModal()">📜 Ver frase completa (1–30)</button>
+</div>
+
+<!-- Modal Frase -->
+<div class="modal-backdrop" id="phraseModal">
+  <div class="modal">
+    <h2 id="phraseTitle">Frase del circuito</h2>
+    <div class="phrase-box" id="phraseOutput"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="copyPhrase()">Copiar frase</button>
+      <button class="btn btn-secondary" onclick="closeModal('phraseModal')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Copia de seguridad -->
+<div class="modal-backdrop" id="backupModal">
+  <div class="modal">
+    <h2>Copia de seguridad</h2>
+    <p class="hint">Todo se guarda automáticamente en este móvil. Puedes copiar este código para guardarlo en Keep o WhatsApp, o restaurarlo si cambias de navegador.</p>
+    <textarea id="backupArea" placeholder="Pega aquí tu copia de seguridad JSON..."></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="copyBackup()">Copiar copia</button>
+      <button class="btn btn-secondary" onclick="importBackup()">Restaurar</button>
+    </div>
+    <hr style="border:none;border-top:1px solid #e2e8f0;margin:14px 0;">
+    <div class="modal-actions">
+      <button class="btn btn-danger" onclick="resetCurrentCircuit()">Reiniciar este circuito</button>
+      <button class="btn btn-secondary" onclick="closeModal('backupModal')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CIRCUITS = {
+  melcior: [
+    { order: 1, id: 1, name: "REDBAR", address: "Avinguda d'Eduard Toldrà, 22, Vilanova i la Geltrú", stamp: false },
+    { order: 2, id: 2, name: "LEMON PRINTERS VILANOVA", address: "Carrer Providència, 66, Vilanova i la Geltrú", stamp: true },
+    { order: 3, id: 5, name: "ESPORTS PRIETO", address: "Carrer Providència, 11, Vilanova i la Geltrú", stamp: false },
+    { order: 4, id: 3, name: "RAQUIS VILANOVA FISIOTERÀPIA", address: "Rambla del Castell, 86, Vilanova i la Geltrú", stamp: false },
+    { order: 5, id: 4, name: "THALASSA TERÀPIES", address: "Avinguda Garraf, 42, Vilanova i la Geltrú", stamp: false },
+    { order: 6, id: 6, name: "CAMPUS ACADÈMIA", address: "Avinguda Garraf, 1, Vilanova i la Geltrú", stamp: false },
+    { order: 7, id: 7, name: "MUY MONO IDEAS", address: "Carrer Tetuan, 12, Vilanova i la Geltrú", stamp: false },
+    { order: 8, id: 8, name: "KUMON VILANOVA", address: "Carrer dels Escolapis, 29, Vilanova i la Geltrú", stamp: true },
+    { order: 9, id: 9, name: "CASALS SABATERS", address: "Avinguda Almirall Colom, 3, Vilanova i la Geltrú", stamp: false },
+    { order: 10, id: 10, name: "NELA FLORES Y REGALOS", address: "Carrer de Sant Sebastià, 7, Vilanova i la Geltrú", stamp: false },
+    { order: 11, id: 11, name: "LA PLURAL", address: "Carrer de Sant Sebastià, 12, Vilanova i la Geltrú", stamp: false },
+    { order: 12, id: 12, name: "MYSTIC", address: "Carrer Col·legi, 29, Local 7, Bulevard Roxy, Vilanova i la Geltrú", stamp: false },
+    { order: 13, id: 13, name: "CAL SERRA", address: "Carrer Col·legi, 29-31, Vilanova i la Geltrú", stamp: false },
+    { order: 14, id: 14, name: "TEIXITS LA ROSA", address: "Plaça de la Vila, 12, Vilanova i la Geltrú", stamp: false },
+    { order: 15, id: 15, name: "RETTO MODA STILS", address: "Carrer Caputxins, 37, Vilanova i la Geltrú", stamp: true },
+    { order: 16, id: 16, name: "A TRES TINTES", address: "Carrer Caputxins, 5, Vilanova i la Geltrú", stamp: false },
+    { order: 17, id: 17, name: "KIMBARA", address: "Carrer Caputxins, 3, Vilanova i la Geltrú", stamp: false },
+    { order: 18, id: 18, name: "LES CAMISES NY", address: "Carrer de Sant Gregori, 10, Vilanova i la Geltrú", stamp: false },
+    { order: 19, id: 19, name: "ABARIN JOIERS", address: "Carrer de Sant Gregori, 20, Vilanova i la Geltrú", stamp: false },
+    { order: 20, id: 20, name: "MODA RE", address: "Rambla Salvador Samà, 23, Vilanova i la Geltrú", stamp: false },
+    { order: 21, id: 23, name: "ÉS L'OU FUT & CAN MIRONET", address: "Plaça Soler i Carbonell - Mercat, parada 64, Vilanova i la Geltrú", stamp: false },
+    { order: 22, id: 24, name: "MS MODE", address: "Plaça Soler i Carbonell, 5, Vilanova i la Geltrú", stamp: false },
+    { order: 23, id: 25, name: "FINQUES ALMAU", address: "Carrer de l'Habana, 37, Vilanova i la Geltrú", stamp: false },
+    { order: 24, id: 22, name: "PASTISSERIA BLANCH", address: "Avinguda Francesc Macià, 43, Vilanova i la Geltrú", stamp: true },
+    { order: 25, id: 21, name: "AUDIKA CENTROS AUDITIVOS", address: "Avinguda Francesc Macià, 78-80, Vilanova i la Geltrú", stamp: false },
+    { order: 26, id: 26, name: "U. DENTAL DRA. CRISTINA PALLARÉS", address: "Carrer de Josep Coroleu, 125, Vilanova i la Geltrú", stamp: false },
+    { order: 27, id: 27, name: "LUXSON", address: "Avinguda Jaume Balmes, 32-34, Vilanova i la Geltrú", stamp: false },
+    { order: 28, id: 28, name: "MASDENTAL", address: "Avinguda Jaume Balmes, 17, Vilanova i la Geltrú", stamp: false },
+    { order: 29, id: 29, name: "FARMÀCIA NÚRIA RUBIO", address: "Avinguda Jaume Balmes, 24, Vilanova i la Geltrú", stamp: true },
+    { order: 30, id: 30, name: "HERBOLARI BIO GAIA", address: "Avinguda Jaume Balmes, 12-14, Vilanova i la Geltrú", stamp: false }
+  ],
+  gaspar: [
+    { order: 1, id: 30, name: "QUIROPRÀCTICA VILANOVA", address: "Carrer Doctor Fleming, 34, Vilanova i la Geltrú", stamp: false },
+    { order: 2, id: 29, name: "GRUP INST. - PUNT SERVEI ENDESA", address: "Carrer Pelegrí Ballester, 15, Vilanova i la Geltrú", stamp: true },
+    { order: 3, id: 28, name: "BRUJICERÁMICAS Y MÁS", address: "Carrer Pelegrí Ballester, 30, Vilanova i la Geltrú", stamp: false },
+    { order: 4, id: 26, name: "ESPAI FAMILIAR PSIQUE", address: "Carrer Pelegrí Ballester, 16, Vilanova i la Geltrú", stamp: false },
+    { order: 5, id: 27, name: "VAZQUEZ", address: "Avinguda Francesc Macià, 63, Vilanova i la Geltrú", stamp: false },
+    { order: 6, id: 25, name: "ESTANC 14", address: "Avinguda Francesc Macià, 59, Vilanova i la Geltrú", stamp: false },
+    { order: 7, id: 24, name: "COLUCCI", address: "Rambla Salvador Samà, 25, Vilanova i la Geltrú", stamp: false },
+    { order: 8, id: 23, name: "VINS AVIÑÓ", address: "Avinguda Francesc Macià, 24, Vilanova i la Geltrú", stamp: true },
+    { order: 9, id: 22, name: "GASCO JOGUINES", address: "Avinguda Francesc Macià, 16, Vilanova i la Geltrú", stamp: false },
+    { order: 10, id: 21, name: "LA FULANA", address: "Carrer Josep Llançà, 15, Vilanova i la Geltrú", stamp: false },
+    { order: 11, id: 20, name: "VILALOOK ESTILISTES", address: "Carrer Josep Llançà, 33, Vilanova i la Geltrú", stamp: false },
+    { order: 12, id: 18, name: "FARMÀCIA PRINCIPAL 124", address: "Rambla Principal, 124, Vilanova i la Geltrú", stamp: false },
+    { order: 13, id: 19, name: "SINGULARU", address: "Rambla Principal, 118, Vilanova i la Geltrú", stamp: false },
+    { order: 14, id: 17, name: "XURRERIA TRIFON", address: "Rambla Principal, 79, Vilanova i la Geltrú", stamp: false },
+    { order: 15, id: 16, name: "ANEM A TREBALLAR", address: "Carrer del Correu, 75, Vilanova i la Geltrú", stamp: true },
+    { order: 16, id: 15, name: "SOLEAS", address: "Carrer del Codonyat, 12, Vilanova i la Geltrú", stamp: false },
+    { order: 17, id: 14, name: "PELS PÈLS", address: "Carrer del Codonyat, 6, Vilanova i la Geltrú", stamp: false },
+    { order: 18, id: 13, name: "FARMÀCIA PEDRAZA", address: "Plaça Soler i Gustems, 21, Vilanova i la Geltrú", stamp: false },
+    { order: 19, id: 12, name: "MULTIÓPTICAS", address: "Carrer Sant Sebastià, 3, Vilanova i la Geltrú", stamp: false },
+    { order: 20, id: 11, name: "POW! COMICS", address: "Carrer Caputxins, 42, Vilanova i la Geltrú", stamp: true },
+    { order: 21, id: 10, name: "CAL SERRA", address: "Carrer Caputxins, 28, Vilanova i la Geltrú", stamp: false },
+    { order: 22, id: 9, name: "EL LLENÇOL", address: "Carrer Caputxins, 17, Vilanova i la Geltrú", stamp: false },
+    { order: 23, id: 8, name: "MIS ENRIQUETAS", address: "Carrer Caputxins, 7, Vilanova i la Geltrú", stamp: false },
+    { order: 24, id: 7, name: "CLUB CAFÈ VNG", address: "Carrer Caputxins, 1, Vilanova i la Geltrú", stamp: false },
+    { order: 25, id: 6, name: "TANTAE QUIROPRÀCTIC", address: "Plaça de les Cols, 5-6, Vilanova i la Geltrú", stamp: false },
+    { order: 26, id: 5, name: "EN TATTOO FAMILY", address: "Carrer de Sant Gregori, 10, Vilanova i la Geltrú", stamp: false },
+    { order: 27, id: 4, name: "LLUNA PLENA FLORS", address: "Carrer de l'Aigua, 38, Vilanova i la Geltrú", stamp: false },
+    { order: 28, id: 3, name: "PLANAS I SOLANA, AXA", address: "Plaça Fàbrica Nova, 23, Vilanova i la Geltrú", stamp: false },
+    { order: 29, id: 2, name: "FLECA EL DESTÍ", address: "Carrer Bailén, 29, Vilanova i la Geltrú", stamp: true },
+    { order: 30, id: 1, name: "IRIS ART", address: "Carrer de Menendez Pelayo, 9, Vilanova i la Geltrú", stamp: false }
+  ],
+  baltasar: [
+    { order: 1, id: 1, name: "CLÍNICA FLORDENT", address: "Carrer de Pere Jacas, 19, Vilanova i la Geltrú", stamp: false },
+    { order: 2, id: 2, name: "ABACUS", address: "Plaça Mediterrània, 8, Vilanova i la Geltrú", stamp: true },
+    { order: 3, id: 3, name: "L'ESPÍGOL", address: "Rambla de la Pau, 103, Vilanova i la Geltrú", stamp: false },
+    { order: 4, id: 4, name: "JR SUPERMERCATS", address: "Passeig Marítim, 92, Vilanova i la Geltrú", stamp: false },
+    { order: 5, id: 5, name: "ÉS L'OU FUT & CAN MIRONET", address: "Carrer Llibertat, 137 - Mercat Mar, parada 15, Vilanova i la Geltrú", stamp: false },
+    { order: 6, id: 6, name: "AVIRAM ANNA", address: "Carrer Llibertat, 137 - Mercat Mar, parada 14, Vilanova i la Geltrú", stamp: false },
+    { order: 7, id: 7, name: "GENERIS MEDICAL", address: "Carrer Llibertat, 103, Vilanova i la Geltrú", stamp: true },
+    { order: 8, id: 8, name: "SEPES", address: "Carrer Forn del Vidre, 12, Vilanova i la Geltrú", stamp: false },
+    { order: 9, id: 9, name: "INSTITUTS ODONTOLÒGICS", address: "Carrer Llibertat, 89, Vilanova i la Geltrú", stamp: false },
+    { order: 10, id: 10, name: "GRADUAT ÒPTICS", address: "Carrer Llibertat, 1, Vilanova i la Geltrú", stamp: false },
+    { order: 11, id: 11, name: "ORIGINAL 1915", address: "Carrer Sant Sebastià, 22, Vilanova i la Geltrú", stamp: false },
+    { order: 12, id: 12, name: "JR SUPERMERCATS", address: "Plaça de la Vila, 1, Vilanova i la Geltrú", stamp: false },
+    { order: 13, id: 13, name: "IREAN", address: "Carrer Caputxins, 31, Vilanova i la Geltrú", stamp: false },
+    { order: 14, id: 14, name: "BALANCEATE", address: "Carrer de la Mercè, 4, Vilanova i la Geltrú", stamp: false },
+    { order: 15, id: 15, name: "MIRIM", address: "Carrer Caputxins, 11, Vilanova i la Geltrú", stamp: false },
+    { order: 16, id: 16, name: "HAPPY TIME", address: "Carrer Caputxins, 12, Vilanova i la Geltrú", stamp: true },
+    { order: 17, id: 17, name: "DIBELLA", address: "Carrer Caputxins, 7, Vilanova i la Geltrú", stamp: false },
+    { order: 18, id: 18, name: "GALIMANY&PRAT (SINGER)", address: "Carrer Caputxins, 1, Vilanova i la Geltrú", stamp: false },
+    { order: 19, id: 19, name: "VISTAOPTICA", address: "Plaça de les Cols, 3, Vilanova i la Geltrú", stamp: false },
+    { order: 20, id: 20, name: "TOT PER TU MINERALS", address: "Carrer Sant Antoni, 13, Vilanova i la Geltrú", stamp: true },
+    { order: 21, id: 21, name: "MÓN PETITÓ", address: "Plaça Llarga, 12, Vilanova i la Geltrú", stamp: false },
+    { order: 22, id: 22, name: "CAN BATADET", address: "Plaça Pau Casals, 5, Vilanova i la Geltrú", stamp: false },
+    { order: 23, id: 23, name: "CA LA TURUTA", address: "Plaça Catalunya, 14, Vilanova i la Geltrú", stamp: false },
+    { order: 24, id: 24, name: "MIWI'S", address: "Carrer del Jardí, 82, Vilanova i la Geltrú", stamp: false },
+    { order: 25, id: 25, name: "MAISON AL NOOR", address: "Carrer de Josep Coroleu, 70, Vilanova i la Geltrú", stamp: false },
+    { order: 26, id: 26, name: "FARMÀCIA M. J. GORDILLO ABALOS", address: "Carrer de Josep Coroleu, 79, Vilanova i la Geltrú", stamp: false },
+    { order: 27, id: 27, name: "VIU COMERÇ", address: "Rasa del Miquelet, 16, Vilanova i la Geltrú", stamp: false },
+    { order: 28, id: 28, name: "ATRACCIONS CANALS", address: "Plaça Soler i Carbonell, s/n, Vilanova i la Geltrú", stamp: false },
+    { order: 29, id: 29, name: "IN*", address: "Plaça Soler i Carbonell, 19, Vilanova i la Geltrú", stamp: false },
+    { order: 30, id: 30, name: "BRIGHTY & CO", address: "Rambla Principal, 63, Vilanova i la Geltrú", stamp: true }
+  ]
+};
+
+const STORAGE_PREFIX = "gymkana_vng_v2_";
+let currentCircuit = localStorage.getItem(STORAGE_PREFIX + "last_circuit") || "gaspar";
+let currentSort = "short";
+
+function loadState(circuit) {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_PREFIX + circuit)) || {};
+  } catch {
+    return {};
+  }
+}
+
+function saveState(circuit, state) {
+  localStorage.setItem(STORAGE_PREFIX + circuit, JSON.stringify(state));
+}
+
+function switchCircuit(circuit) {
+  currentCircuit = circuit;
+  localStorage.setItem(STORAGE_PREFIX + "last_circuit", circuit);
+  document.getElementById("appHeader").className = circuit;
+  document.querySelectorAll(".tab").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.circuit === circuit);
+  });
+  render();
+}
+
+function setSort(mode) {
+  currentSort = mode;
+  document.getElementById("sortShort").classList.toggle("active", mode === "short");
+  document.getElementById("sortOfficial").classList.toggle("active", mode === "official");
+  render();
+}
+
+function updateProgress() {
+  const state = loadState(currentCircuit);
+  const items = CIRCUITS[currentCircuit];
+  let words = 0, stamps = 0;
+  items.forEach(item => {
+    const entry = state[item.id] || {};
+    if ((entry.word || "").trim().length > 0) words++;
+    if (item.stamp && entry.stamped) stamps++;
+  });
+  document.getElementById("wordCount").textContent = `${words} / ${items.length}`;
+  document.getElementById("wordBar").style.width = `${(words / items.length) * 100}%`;
+  document.getElementById("stampCount").textContent = `${stamps} / 5`;
+  document.getElementById("stampBar").style.width = `${(stamps / 5) * 100}%`;
+}
+
+function render() {
+  const state = loadState(currentCircuit);
+  const items = [...CIRCUITS[currentCircuit]];
+  if (currentSort === "short") {
+    items.sort((a, b) => a.order - b.order);
+  } else {
+    items.sort((a, b) => a.id - b.id);
+  }
+
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+
+  items.forEach(item => {
+    const entry = state[item.id] || {};
+    const card = document.createElement("div");
+    card.className = "card" + (item.stamp ? " stamp" : "") + (entry.visited ? " visited" : "");
+
+    const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(item.address)}&travelmode=walking`;
+
+    card.innerHTML = `
+      <div class="card-top">
+        <div>
+          <div class="badges">
+            ${currentSort === "short" ? `<span class="badge">Parada ${item.order}</span>` : ""}
+            <span class="badge official">#${item.id} Oficial</span>
+            ${item.stamp ? `<span class="badge stamp-badge">🎫 SELLO EN TALONARIO</span>` : ""}
+          </div>
+          <h3 class="store-name">${item.name}</h3>
+          <p class="store-addr">${item.address.replace(", Vilanova i la Geltrú", "")}</p>
+        </div>
+        <a class="btn-maps" href="${mapsUrl}" target="_blank" rel="noopener">📍 Mapa</a>
+      </div>
+      <input
+        type="text"
+        class="word-input"
+        placeholder="Escribe la palabra encontrada..."
+        value="${(entry.word || "").replace(/"/g, '&quot;')}"
+        data-id="${item.id}"
+      />
+      <div class="checks">
+        ${item.stamp ? `
+          <label class="check-label stamp-check">
+            <input type="checkbox" class="stamp-cb" data-id="${item.id}" ${entry.stamped ? "checked" : ""} />
+            Sello conseguido en el talonario
+          </label>
+        ` : ""}
+        <label class="check-label">
+          <input type="checkbox" class="visited-cb" data-id="${item.id}" ${entry.visited ? "checked" : ""} />
+          Marcar como visitada
+        </label>
+      </div>
+    `;
+
+    const input = card.querySelector(".word-input");
+    input.addEventListener("input", e => {
+      const s = loadState(currentCircuit);
+      s[item.id] = { ...(s[item.id] || {}), word: e.target.value };
+      saveState(currentCircuit, s);
+      updateProgress();
+    });
+
+    const visitedCb = card.querySelector(".visited-cb");
+    visitedCb.addEventListener("change", e => {
+      const s = loadState(currentCircuit);
+      s[item.id] = { ...(s[item.id] || {}), visited: e.target.checked };
+      saveState(currentCircuit, s);
+      card.classList.toggle("visited", e.target.checked);
+    });
+
+    const stampCb = card.querySelector(".stamp-cb");
+    if (stampCb) {
+      stampCb.addEventListener("change", e => {
+        const s = loadState(currentCircuit);
+        s[item.id] = { ...(s[item.id] || {}), stamped: e.target.checked };
+        saveState(currentCircuit, s);
+        updateProgress();
+      });
+    }
+
+    list.appendChild(card);
+  });
+
+  updateProgress();
+}
+
+function openPhraseModal() {
+  const state = loadState(currentCircuit);
+  const items = [...CIRCUITS[currentCircuit]].sort((a, b) => a.id - b.id);
+  const words = items.map(item => {
+    const w = ((state[item.id] || {}).word || "").trim();
+    return w ? w : `___`;
+  });
+  const titleName = currentCircuit.charAt(0).toUpperCase() + currentCircuit.slice(1);
+  document.getElementById("phraseTitle").textContent = `Frase del Circuit ${titleName}`;
+  document.getElementById("phraseOutput").textContent = words.join(" ");
+  document.getElementById("phraseModal").classList.add("open");
+}
+
+function copyPhrase() {
+  const text = document.getElementById("phraseOutput").textContent;
+  navigator.clipboard.writeText(text).then(() => alert("¡Frase copiada!"));
+}
+
+function openBackupModal() {
+  const allData = {
+    melcior: loadState("melcior"),
+    gaspar: loadState("gaspar"),
+    baltasar: loadState("baltasar")
+  };
+  document.getElementById("backupArea").value = JSON.stringify(allData);
+  document.getElementById("backupModal").classList.add("open");
+}
+
+function copyBackup() {
+  const area = document.getElementById("backupArea");
+  area.select();
+  navigator.clipboard.writeText(area.value).then(() => alert("Copia de seguridad copiada. Guárdala en Keep o WhatsApp."));
+}
+
+function importBackup() {
+  try {
+    const parsed = JSON.parse(document.getElementById("backupArea").value);
+    ["melcior", "gaspar", "baltasar"].forEach(c => {
+      if (parsed[c]) saveState(c, parsed[c]);
+    });
+    render();
+    closeModal("backupModal");
+    alert("¡Progreso restaurado!");
+  } catch {
+    alert("El código JSON no es válido.");
+  }
+}
+
+function resetCurrentCircuit() {
+  if (confirm(`¿Seguro que quieres borrar todo el progreso del Circuit ${currentCircuit}?`)) {
+    localStorage.removeItem(STORAGE_PREFIX + currentCircuit);
+    render();
+    closeModal("backupModal");
+  }
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+switchCircuit(currentCircuit);
+</script>
+</body>
+</html>
